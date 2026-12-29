@@ -119,6 +119,7 @@ export default function StepResult() {
               <>
                 <p className="text-sm font-bold text-purple-700 tabular-nums leading-tight">NT$&nbsp;{formatCurrency(state.monthlySaving)}</p>
                 <p className="text-xs text-purple-400">/mo</p>
+                <p className="text-xs text-purple-400 mt-1">{t('stepResult.monthlySavingNote', { rate: state.annualReturn })}</p>
               </>
             )}
           </div>
@@ -154,13 +155,14 @@ export default function StepResult() {
         )}
 
         {/* Life expectancy callout */}
-        {state.retirementYears && state.lifeExpectancy && state.retireAge && (
+        {state.retirementYears && state.remainingLifeExpectancy != null && state.retireAge && (
           <div className="bg-sky-50 border border-sky-200 rounded-xl px-4 py-3 flex items-start gap-3">
             <span className="text-2xl flex-shrink-0" aria-hidden="true">🕯️</span>
             <p className="text-sm text-sky-700 leading-relaxed">
               {t('stepResult.lifeExpectancyNote', {
-                le: state.lifeExpectancy,
+                le: state.remainingLifeExpectancy.toFixed(1),
                 retireAge: state.retireAge,
+                expectedAge: (state.retireAge + state.remainingLifeExpectancy).toFixed(1),
                 years: state.retirementYears,
               })}
             </p>

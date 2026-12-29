@@ -1,6 +1,6 @@
 import { useI18n } from '../../context/I18nContext';
 import { useRetirement } from '../../context/RetirementContext';
-import { LIFE_EXPECTANCY, type Gender } from '../../utils/calculations';
+import { LIFE_EXPECTANCY, calculateRetirementYears, type Gender } from '../../utils/calculations';
 import StepHeader from '../ui/StepHeader';
 
 interface StepProps {
@@ -56,7 +56,7 @@ export default function StepGender({ onNext }: StepProps) {
 
       <div className="grid grid-cols-2 gap-4 mb-6">
         {cards.map(({ gender, emoji, labelKey, lifeExp, taglineKey }) => {
-          const retirementYears = Math.max(Math.round(lifeExp - retireAge), 1);
+          const retirementYears = calculateRetirementYears(gender, retireAge);
           const isSelected = state.gender === gender;
           return (
             <button

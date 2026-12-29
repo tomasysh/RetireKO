@@ -9,6 +9,48 @@ export const LIFE_EXPECTANCY = {
 
 export type Gender = 'male' | 'female';
 
+/**
+ * Remaining life expectancy (years) by age — how many more years a person
+ * who has already reached that age can expect to live, on average.
+ * Source: Ministry of the Interior, ROC 113 (2024) Simplified Life Table,
+ * Table 1 (national). Grid points every 5 years from age 30; the age-85
+ * entry is the 85+ value.
+ */
+export const REMAINING_LIFE_EXPECTANCY = {
+  ages: [30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85],
+  male: [48.47, 43.66, 38.96, 34.43, 30.11, 25.99, 22.08, 18.35, 14.81, 11.57, 8.58, 5.70],
+  female: [55.06, 50.17, 45.33, 40.56, 35.87, 31.29, 26.79, 22.41, 18.20, 14.27, 10.68, 7.40],
+} as const;
+
+/**
+ * Look up remaining life expectancy for `gender` at `age`.
+ * Ages between grid points are linearly interpolated;
+ * ages below 30 use the age-30 value, ages above 85 use the 85+ value.
+ */
+export function getRemainingLifeExpectancy(gender: Gender, age: number): number {
+  const { ages, male, female } = REMAINING_LIFE_EXPECTANCY;
+  const values = gender === 'male' ? male : female;
+  const firstAge = ages[0];
+  const lastAge = ages[ages.length - 1];
+  if (age <= firstAge) return values[0];
+  if (age >= lastAge) return values[values.length - 1];
+  for (let i = 0; i < ages.length - 1; i++) {
+    if (age >= ages[i] && age <= ages[i + 1]) {
+      const ratio = (age - ages[i]) / (ages[i + 1] - ages[i]);
+      return values[i] + ratio * (values[i + 1] - values[i]);
+    }
+  }
+  return values[values.length - 1];
+}
+
+/**
+ * Number of years the retirement fund must cover, based on the remaining
+ * life expectancy at the retirement age (rounded to whole years).
+ */
+export function calculateRetirementYears(gender: Gender, retireAge: number): number {
+  return Math.max(Math.round(getRemainingLifeExpectancy(gender, retireAge)), 1);
+}
+
 export function calculateFutureExpense(
   annualExpense: number,
   inflationRate: number,
