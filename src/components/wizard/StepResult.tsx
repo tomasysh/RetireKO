@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useI18n } from '../../context/I18nContext';
 import { useRetirement } from '../../context/RetirementContext';
 import { useWizard } from '../../context/WizardContext';
-import { formatCurrency } from '../../utils/calculations';
+import { formatCurrency, formatOneDecimal } from '../../utils/calculations';
 import RetirementPDFDownload from '../pdf/RetirementPDF';
 import StepHeader from '../ui/StepHeader';
 import ScenarioSimulator from '../ScenarioSimulator';
@@ -119,6 +119,7 @@ export default function StepResult() {
               <>
                 <p className="text-sm font-bold text-purple-700 tabular-nums leading-tight">NT$&nbsp;{formatCurrency(state.monthlySaving)}</p>
                 <p className="text-xs text-purple-400">/mo</p>
+                <p className="text-xs text-purple-400 mt-1">{t('stepResult.monthlySavingNote', { rate: state.annualReturn })}</p>
               </>
             )}
           </div>
@@ -154,13 +155,14 @@ export default function StepResult() {
         )}
 
         {/* Life expectancy callout */}
-        {state.retirementYears && state.lifeExpectancy && state.retireAge && (
+        {state.retirementYears && state.remainingLifeExpectancy != null && state.retireAge && (
           <div className="bg-sky-50 border border-sky-200 rounded-xl px-4 py-3 flex items-start gap-3">
             <span className="text-2xl flex-shrink-0" aria-hidden="true">🕯️</span>
             <p className="text-sm text-sky-700 leading-relaxed">
               {t('stepResult.lifeExpectancyNote', {
-                le: state.lifeExpectancy,
+                le: formatOneDecimal(state.remainingLifeExpectancy),
                 retireAge: state.retireAge,
+                expectedAge: formatOneDecimal(state.retireAge + state.remainingLifeExpectancy),
                 years: state.retirementYears,
               })}
             </p>

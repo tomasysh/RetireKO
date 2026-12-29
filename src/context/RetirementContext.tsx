@@ -3,6 +3,8 @@ import {
   LIFE_EXPECTANCY,
   type Gender,
   type WithdrawalRow,
+  getRemainingLifeExpectancy,
+  calculateRetirementYears,
   calculateFutureExpense,
   calculateRetirementTarget,
   calculateMinimumTarget,
@@ -17,6 +19,7 @@ export interface RetirementState {
   retireAge: number | null;
   gender: Gender | null;
   lifeExpectancy: number | null;
+  remainingLifeExpectancy: number | null;
   retirementYears: number | null;
   monthlyExpense: number | null;
   monthlyPension: number | null;
@@ -52,6 +55,7 @@ const initialState: RetirementState = {
   retireAge: null,
   gender: null,
   lifeExpectancy: null,
+  remainingLifeExpectancy: null,
   retirementYears: null,
   monthlyExpense: null,
   monthlyPension: null,
@@ -73,18 +77,25 @@ function reducer(state: RetirementState, action: Action): RetirementState {
   switch (action.type) {
     case 'SET_AGE': {
       const yearsToRetire = action.retireAge - action.currentAge;
-      // Recompute retirementYears if gender already set
-      const retirementYears = state.lifeExpectancy != null
-        ? Math.max(Math.round(state.lifeExpectancy - action.retireAge), 1)
+      // Recompute retirementYears if gender already set, using the
+      // remaining life expectancy at the (new) retirement age
+      const remainingLifeExpectancy = state.gender != null
+        ? getRemainingLifeExpectancy(state.gender, action.retireAge)
         : null;
-      return { ...state, currentAge: action.currentAge, retireAge: action.retireAge, yearsToRetire, retirementYears };
+      const retirementYears = state.gender != null
+        ? calculateRetirementYears(state.gender, action.retireAge)
+        : null;
+      return { ...state, currentAge: action.currentAge, retireAge: action.retireAge, yearsToRetire, remainingLifeExpectancy, retirementYears };
     }
     case 'SET_GENDER': {
       const le = LIFE_EXPECTANCY[action.gender];
-      const retirementYears = state.retireAge != null
-        ? Math.max(Math.round(le - state.retireAge), 1)
+      const remainingLifeExpectancy = state.retireAge != null
+        ? getRemainingLifeExpectancy(action.gender, state.retireAge)
         : null;
-      return { ...state, gender: action.gender, lifeExpectancy: le, retirementYears };
+      const retirementYears = state.retireAge != null
+        ? calculateRetirementYears(action.gender, state.retireAge)
+        : null;
+      return { ...state, gender: action.gender, lifeExpectancy: le, remainingLifeExpectancy, retirementYears };
     }
     case 'SET_EXPENSE': {
       const annualExpense = action.monthlyExpense * 12;
@@ -108,7 +119,7 @@ function reducer(state: RetirementState, action: Action): RetirementState {
       const futureAnnualExpense = calculateFutureExpense(adjustedAnnualExpense, state.inflationRate, state.yearsToRetire);
       const retirementTarget = calculateRetirementTarget(futureAnnualExpense);
       const minimumTarget = state.retirementYears != null
-        ? calculateMinimumTarget(futureAnnualExpense, state.retirementYears, state.annualReturn, state.inflationRate)
+        ? calculateMinimumTarget(futureAnnualExpense, state.retirementYears, state.withdrawalReturn, state.inflationRate)
         : null;
       const futureValueOfSavings = state.currentSavings > 0
         ? calculateFutureValueOfSavings(state.currentSavings, state.annualReturn, state.yearsToRetire)
