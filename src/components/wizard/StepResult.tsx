@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useI18n } from '../../context/I18nContext';
 import { useRetirement } from '../../context/RetirementContext';
 import { useWizard } from '../../context/WizardContext';
-import { formatCurrency } from '../../utils/calculations';
+import { formatCurrency, formatOneDecimal } from '../../utils/calculations';
 import RetirementPDFDownload from '../pdf/RetirementPDF';
 import StepHeader from '../ui/StepHeader';
 import ScenarioSimulator from '../ScenarioSimulator';
@@ -160,9 +160,9 @@ export default function StepResult() {
             <span className="text-2xl flex-shrink-0" aria-hidden="true">🕯️</span>
             <p className="text-sm text-sky-700 leading-relaxed">
               {t('stepResult.lifeExpectancyNote', {
-                le: state.remainingLifeExpectancy.toFixed(1),
+                le: formatOneDecimal(state.remainingLifeExpectancy),
                 retireAge: state.retireAge,
-                expectedAge: (state.retireAge + state.remainingLifeExpectancy).toFixed(1),
+                expectedAge: formatOneDecimal(state.retireAge + state.remainingLifeExpectancy),
                 years: state.retirementYears,
               })}
             </p>

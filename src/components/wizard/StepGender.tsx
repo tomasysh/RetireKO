@@ -1,6 +1,6 @@
 import { useI18n } from '../../context/I18nContext';
 import { useRetirement } from '../../context/RetirementContext';
-import { LIFE_EXPECTANCY, calculateRetirementYears, type Gender } from '../../utils/calculations';
+import { LIFE_EXPECTANCY, calculateRetirementYears, formatOneDecimal, getRemainingLifeExpectancy, type Gender } from '../../utils/calculations';
 import StepHeader from '../ui/StepHeader';
 
 interface StepProps {
@@ -57,6 +57,7 @@ export default function StepGender({ onNext }: StepProps) {
       <div className="grid grid-cols-2 gap-4 mb-6">
         {cards.map(({ gender, emoji, labelKey, lifeExp, taglineKey }) => {
           const retirementYears = calculateRetirementYears(gender, retireAge);
+          const expectedAge = formatOneDecimal(retireAge + getRemainingLifeExpectancy(gender, retireAge));
           const isSelected = state.gender === gender;
           return (
             <button
@@ -70,8 +71,10 @@ export default function StepGender({ onNext }: StepProps) {
             >
               <div className="text-5xl mb-2" aria-hidden="true">{emoji}</div>
               <p className="font-bold text-gray-800 text-base mb-1">{t(labelKey)}</p>
-              <p className="text-2xl font-extrabold text-emerald-600 mb-1">{lifeExp}</p>
-              <p className="text-xs text-gray-500 mb-3">{t('stepGender.yearsUnit')}</p>
+              <p className="text-xs text-gray-500">{t('stepGender.expectedAgeLabel')}</p>
+              <p className="text-2xl font-extrabold text-emerald-600 mb-1">{expectedAge}</p>
+              <p className="text-xs text-gray-500 mb-1">{t('stepGender.expectedAgeUnit')}</p>
+              <p className="text-xs text-gray-400 mb-3">{t('stepGender.birthLifeExpectancyNote', { lifeExp })}</p>
               <div className="bg-gray-50 rounded-lg px-2 py-2 text-xs text-gray-600 leading-relaxed">
                 {t(taglineKey)}
               </div>

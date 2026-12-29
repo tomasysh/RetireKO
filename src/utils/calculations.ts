@@ -160,6 +160,15 @@ export function generateWithdrawalSchedule(
   return rows;
 }
 
+/**
+ * Format a number to one decimal place, rounding half up.
+ * A tiny epsilon offsets binary floating-point error: e.g. 65 + 18.35 is
+ * stored as 83.34999… and would otherwise display as "83.3" instead of "83.4".
+ */
+export function formatOneDecimal(value: number): string {
+  return (Math.round((value + 1e-9) * 10) / 10).toFixed(1);
+}
+
 export function formatCurrency(amount: number): string {
   return Math.round(amount).toLocaleString('zh-TW');
 }
